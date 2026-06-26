@@ -477,6 +477,17 @@ export function parse(query, options) {
 	}
 
 	if (options.sort === false) {
+		// The `index` array format accumulates values into a plain object keyed
+		// by index. The object-to-array conversion otherwise happens inside the
+		// sort step, so without it the result shape would depend on `sort`.
+		// `sort` controls key order, not the value type, so convert here too.
+		for (const key of Object.keys(returnValue)) {
+			const value = returnValue[key];
+			if (Boolean(value) && typeof value === 'object' && !Array.isArray(value)) {
+				returnValue[key] = keysSorter(value);
+			}
+		}
+
 		return returnValue;
 	}
 
