@@ -188,6 +188,22 @@ test('handle multiple values and preserve appearance order with indexes', t => {
 	t.deepEqual(queryString.parse('a[1]=&a[0]=value', {arrayFormat: 'index'}), {a: ['value', '']});
 });
 
+test('index array format returns an array regardless of the `sort` option', t => {
+	// With `sort: false` the value must still be an array, not an object keyed by index.
+	const parsed = queryString.parse('a[0]=x&a[1]=y', {arrayFormat: 'index', sort: false});
+	t.true(Array.isArray(parsed.a));
+	t.deepEqual(parsed, {a: ['x', 'y']});
+
+	// Index defines element position even when key sorting is disabled.
+	t.deepEqual(queryString.parse('a[1]=y&a[0]=x', {arrayFormat: 'index', sort: false}), {a: ['x', 'y']});
+
+	// Same shape as the default (`sort: true`) path.
+	t.deepEqual(
+		queryString.parse('a[0]=x&a[1]=y', {arrayFormat: 'index', sort: false}),
+		queryString.parse('a[0]=x&a[1]=y', {arrayFormat: 'index'}),
+	);
+});
+
 test('query strings params including embedded `=`', t => {
 	const value = 'https://someurl?id=2837';
 	t.deepEqual(queryString.parse(`param=${encodeURIComponent(value)}`), {param: 'https://someurl?id=2837'});
