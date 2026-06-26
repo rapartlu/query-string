@@ -367,8 +367,12 @@ function parseValue(value, options, type) {
 		return [value];
 	}
 
-	if (type === 'number[]' && options.arrayFormat !== 'none' && !Number.isNaN(Number(value)) && (typeof value === 'string' && value.trim() !== '')) {
-		return [Number(value)];
+	if (type === 'number[]' && options.arrayFormat !== 'none' && typeof value === 'string') {
+		// Always return an array for a declared `number[]` key. Convert the value to a
+		// number when it is numeric, otherwise keep it as a string so a single
+		// non-numeric or empty value matches the behaviour of multi-element arrays
+		// (for example `[1, 'abc']`) rather than degrading to a scalar.
+		return [value.trim() !== '' && !Number.isNaN(Number(value)) ? Number(value) : value];
 	}
 
 	if (type === 'number' && !Number.isNaN(Number(value)) && (typeof value === 'string' && value.trim() !== '')) {

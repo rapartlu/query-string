@@ -665,6 +665,39 @@ test('types option: single element with `{arrayFormat: "comma"}, and type: numbe
 	});
 });
 
+test('types option: single non-numeric element with `{arrayFormat: "comma"}` and type: number[] stays an array', t => {
+	t.deepEqual(queryString.parse('a=abc', {
+		arrayFormat: 'comma',
+		types: {
+			a: 'number[]',
+		},
+	}), {
+		a: ['abc'],
+	});
+});
+
+test('types option: single empty element with `{arrayFormat: "comma"}` and type: number[] stays an array', t => {
+	t.deepEqual(queryString.parse('a=', {
+		arrayFormat: 'comma',
+		types: {
+			a: 'number[]',
+		},
+	}), {
+		a: [''],
+	});
+});
+
+test('types option: single non-numeric element with `{arrayFormat: "separator"}` and type: number[] stays an array', t => {
+	t.deepEqual(queryString.parse('a=abc', {
+		arrayFormat: 'separator',
+		types: {
+			a: 'number[]',
+		},
+	}), {
+		a: ['abc'],
+	});
+});
+
 test('types option: can parse boolean when parseboolean is false', t => {
 	t.deepEqual(queryString.parse('a=true', {
 		parsebooleans: false,
