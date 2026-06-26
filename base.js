@@ -345,6 +345,14 @@ function parseValue(value, options, type) {
 		return Number(value);
 	}
 
+	// When a type is explicitly declared for this key, it takes precedence over the global
+	// parseNumbers and parseBooleans options (as documented). If the value did not match
+	// the declared type above, return it as a raw string rather than letting the global
+	// options reinterpret it.
+	if (type !== undefined) {
+		return value;
+	}
+
 	if (options.parseBooleans && value !== null && (value.toLowerCase() === 'true' || value.toLowerCase() === 'false')) {
 		return value.toLowerCase() === 'true';
 	}

@@ -758,3 +758,32 @@ test('types option: function types with arrays apply to each element', t => {
 		single: 20,
 	});
 });
+
+test('types option: declared type takes priority over parseNumbers when value does not match', t => {
+	// The readme states types take precedence over parseNumbers/parseBooleans.
+	// A key declared as 'boolean' with a non-boolean value like '2' should return '2'
+	// as a raw string, not be reinterpreted as 2 (number) by parseNumbers.
+	t.deepEqual(queryString.parse('foo=2&bar=2', {
+		parseNumbers: true,
+		types: {
+			foo: 'boolean',
+		},
+	}), {
+		bar: 2,
+		foo: '2',
+	});
+});
+
+test('types option: declared type takes priority over parseBooleans when value does not match', t => {
+	// A key declared as 'number' with a non-numeric value like 'true' should return 'true'
+	// as a raw string, not be reinterpreted as true (boolean) by parseBooleans.
+	t.deepEqual(queryString.parse('foo=true&bar=true', {
+		parseBooleans: true,
+		types: {
+			foo: 'number',
+		},
+	}), {
+		bar: true,
+		foo: 'true',
+	});
+});
