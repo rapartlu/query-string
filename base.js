@@ -9,6 +9,11 @@ const strictUriEncode = string => encodeURIComponent(string).replaceAll(/[!'()*]
 
 const encodeFragmentIdentifier = Symbol('encodeFragmentIdentifier');
 
+// Base used only to let the WHATWG `URL` parser accept relative `url` values
+// when encoding a fragment identifier. The base resolves the path but does not
+// affect how the hash is percent-encoded, so absolute URLs are unaffected.
+const fragmentEncodeBase = 'https://wearetarr.invalid/';
+
 function encoderForArrayFormat(options) {
 	switch (options.arrayFormat) {
 		case 'index': {
@@ -606,7 +611,7 @@ export function stringifyUrl(object, options) {
 
 	let hash = getHash(object.url);
 	if (typeof object.fragmentIdentifier === 'string') {
-		const urlObjectForFragmentEncode = new URL(url);
+		const urlObjectForFragmentEncode = new URL(url, fragmentEncodeBase);
 		urlObjectForFragmentEncode.hash = object.fragmentIdentifier;
 		hash = options[encodeFragmentIdentifier] ? urlObjectForFragmentEncode.hash : `#${object.fragmentIdentifier}`;
 	}

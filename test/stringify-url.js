@@ -30,6 +30,18 @@ test('stringify URL with fragment identifier', t => {
 	t.is(queryString.stringifyUrl({url: 'https://foo.bar/#foo', query: {}, fragmentIdentifier: ''}), 'https://foo.bar/');
 });
 
+test('stringify relative URL with fragment identifier', t => {
+	t.is(queryString.stringifyUrl({url: '/path', fragmentIdentifier: 'top'}), '/path#top');
+	t.is(queryString.stringifyUrl({url: '/path', query: {foo: 'bar'}, fragmentIdentifier: 'top'}), '/path?foo=bar#top');
+	t.is(queryString.stringifyUrl({url: 'path', query: {a: 'b'}, fragmentIdentifier: 'sec'}), 'path?a=b#sec');
+	t.is(queryString.stringifyUrl({url: '/path', fragmentIdentifier: 'foo bar'}), '/path#foo%20bar');
+});
+
+test('pick and exclude handle relative URLs with a fragment', t => {
+	t.is(queryString.pick('/foo?a=1&b=2#section', ['a']), '/foo?a=1#section');
+	t.is(queryString.exclude('/foo?a=1&b=2#section', ['a']), '/foo?b=2#section');
+});
+
 test('skipEmptyString:: stringify URL with a query string', t => {
 	const config = {skipEmptyString: true};
 
