@@ -644,3 +644,56 @@ test('replacer option can transform objects to JSON strings', t => {
 		},
 	}), 'data=%7B%22nested%22%3A%22value%22%7D');
 });
+
+test('dropEmpty skips null values', t => {
+	t.is(queryString.stringify({
+		a: 1,
+		b: null,
+		c: 3,
+	}, {
+		dropEmpty: true,
+	}), 'a=1&c=3');
+});
+
+test('dropEmpty skips empty string values', t => {
+	t.is(queryString.stringify({
+		a: 1,
+		b: '',
+		c: 3,
+	}, {
+		dropEmpty: true,
+	}), 'a=1&c=3');
+});
+
+test('dropEmpty skips null, undefined, and empty string in one pass', t => {
+	t.is(queryString.stringify({
+		a: 1,
+		b: null,
+		c: '',
+		d: undefined,
+		e: 5,
+	}, {
+		dropEmpty: true,
+	}), 'a=1&e=5');
+});
+
+test('dropEmpty returns empty string when all values are empty', t => {
+	t.is(queryString.stringify({
+		a: null,
+		b: '',
+		c: undefined,
+	}, {
+		dropEmpty: true,
+	}), '');
+});
+
+test('dropEmpty works with arrayFormat', t => {
+	t.is(queryString.stringify({
+		a: [1, null, 3],
+		b: '',
+		c: 4,
+	}, {
+		dropEmpty: true,
+		arrayFormat: 'bracket',
+	}), 'a[]=1&a[]=3&c=4');
+});

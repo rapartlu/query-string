@@ -554,6 +554,35 @@ export type StringifyOptions = {
 	readonly skipEmptyString?: boolean;
 
 	/**
+	Skip keys whose value is `null`, `undefined`, or an empty string (`''`).
+
+	Shorthand for `{skipNull: true, skipEmptyString: true}`. Useful when you want to strip all "empty" values from a query string without having to combine two options.
+
+	@default false
+
+	@example
+	```
+	import queryString from 'query-string';
+
+	queryString.stringify({a: 1, b: null, c: '', d: 4}, {
+		dropEmpty: true
+	});
+	//=> 'a=1&d=4'
+	```
+
+	@example
+	```
+	import queryString from 'query-string';
+
+	queryString.stringify({a: null, b: '', c: undefined}, {
+		dropEmpty: true
+	});
+	//=> ''
+	```
+	*/
+	readonly dropEmpty?: boolean;
+
+	/**
 	A function that transforms key-value pairs before stringification.
 
 	Similar to the `replacer` parameter of `JSON.stringify()`, this function is called for each key-value pair and can be used to transform values before they are stringified.
