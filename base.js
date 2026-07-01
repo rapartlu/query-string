@@ -502,6 +502,11 @@ export function stringify(object, options) {
 		...options,
 	};
 
+	// Convenience shorthand: dropEmpty: true expands to skipNull + skipEmptyString.
+	if (options.dropEmpty) {
+		options = {...options, skipNull: true, skipEmptyString: true};
+	}
+
 	validateArrayFormatSeparator(options.arrayFormatSeparator);
 
 	const shouldFilter = key => (
